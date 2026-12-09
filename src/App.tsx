@@ -81,8 +81,24 @@ function Home() {
 
 function Designs() {
   const [cat, setCat] = useState<string>("All");
+  const [skill, setSkill] = useState<string>("All");
+  const [search, setSearch] = useState<string>("");
+  const [sort, setSort] = useState<string>("name");
   const cats = ["All", "Garden","Furniture","Storage","Kitchen","Carving","Toys","Gifts","Tools","Decor"];
-  const filtered = cat === "All" ? designs : designs.filter((d) => d.category === cat);
+  const skills = ["All", "Beginner", "Intermediate", "Advanced"];
+  let filtered = designs;
+  if (cat !== "All") filtered = filtered.filter((d) => d.category === cat);
+  if (skill !== "All") filtered = filtered.filter((d) => d.skill === skill);
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter((d) => d.name.toLowerCase().includes(q) || d.tagline.toLowerCase().includes(q));
+  }
+  filtered = [...filtered].sort((a, b) => {
+    if (sort === "name") return a.name.localeCompare(b.name);
+    if (sort === "hours") return a.hours - b.hours;
+    if (sort === "size") return (a.length*a.width*a.height) - (b.length*b.width*b.height);
+    return 0;
+  });
   return (
     <div>
       <h2>All designs</h2>
@@ -91,6 +107,20 @@ function Designs() {
           <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>
         ))}
       </div>
+      <div className="filters">
+        {skills.map((s) => (
+          <button key={s} className={skill === s ? "active" : ""} onClick={() => setSkill(s)}>{s}</button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 8, margin: "12px 0", flexWrap: "wrap" }}>
+        <input placeholder="Search designs" value={search} onChange={(e) => setSearch(e.target.value)} style={{ padding: 8, flex: 1, minWidth: 180, border: "1px solid #e0d6c8", borderRadius: 4 }} />
+        <select value={sort} onChange={(e) => setSort(e.target.value)} style={{ padding: 8, border: "1px solid #e0d6c8", borderRadius: 4 }}>
+          <option value="name">Sort by name</option>
+          <option value="hours">Sort by hours</option>
+          <option value="size">Sort by size</option>
+        </select>
+      </div>
+      <p style={{ color: "#6b5f52", fontSize: 14 }}>{filtered.length} designs</p>
       <section className="grid">
         {filtered.map((d) => <DesignCard key={d.id} design={d} />)}
       </section>
