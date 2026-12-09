@@ -22,6 +22,7 @@ function parseRoute(hash: string): { name: string; param?: string } {
   if (parts[0] === "designs") return { name: "designs" };
   if (parts[0] === "design" && parts[1]) return { name: "detail", param: parts[1] };
   if (parts[0] === "guides") return { name: "guides" };
+  if (parts[0] === "catalogue") return { name: "catalogue" };
   if (parts[0] === "upload") return { name: "upload" };
   return { name: "home" };
 }
@@ -34,6 +35,7 @@ export default function App() {
   else if (route.name === "designs") content = <Designs />;
   else if (route.name === "detail") content = <Detail id={route.param!} />;
   else if (route.name === "guides") content = <Guides />;
+  else if (route.name === "catalogue") content = <Catalogue />;
   else if (route.name === "upload") content = <Upload />;
   return (
     <div className="app">
@@ -51,6 +53,7 @@ function Nav() {
       <div className="nav-links">
         <a href="#/">Home</a>
         <a href="#/designs">Designs</a>
+        <a href="#/catalogue">Catalogue</a>
         <a href="#/guides">Guides</a>
         <a href="#/upload">Upload Craft</a>
       </div>
@@ -113,8 +116,22 @@ function Detail({ id }: { id: string }) {
         <span>{d.length} x {d.width} x {d.height} mm</span>
       </div>
       <p>{d.use}</p>
+      {d.uses && d.uses.length > 0 && (
+        <>
+          <h3>Other uses (multi-purpose)</h3>
+          <ul>{d.uses.map((u, i) => <li key={i}>{u}</li>)}</ul>
+        </>
+      )}
+      {d.durability && <p><strong>Long lasting:</strong> {d.durability}</p>}
+      {d.efficiency && <p><strong>Build tip:</strong> {d.efficiency}</p>}
       <h3>Materials</h3>
       <ul>{d.materials.map((m, i) => <li key={i}>{m}</li>)}</ul>
+      {d.shoppingList && d.shoppingList.length > 0 && (
+        <>
+          <h3>What to ask for (shopping list)</h3>
+          <ul>{d.shoppingList.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        </>
+      )}
       <h3>Parts list (mm)</h3>
       <table className="cutlist">
         <thead><tr><th>Part</th><th>Qty</th><th>L</th><th>W</th><th>T</th></tr></thead>
@@ -131,6 +148,12 @@ function Detail({ id }: { id: string }) {
       <h3>Finish</h3>
       <ul>{d.finishSteps.map((f, i) => <li key={i}>{f}</li>)}</ul>
       {d.safety && (<><h3>Safety</h3><ul>{d.safety.map((s, i) => <li key={i}>{s}</li>)}</ul></>)}
+      {d.care && d.care.length > 0 && (
+        <>
+          <h3>Care</h3>
+          <ul>{d.care.map((c, i) => <li key={i}>{c}</li>)}</ul>
+        </>
+      )}
     </div>
   );
 }
@@ -179,6 +202,27 @@ function Guides() {
           <li>Store knives safely.</li>
         </ul>
       </section>
+    </div>
+  );
+}
+
+function Catalogue() {
+  const cats = ["Garden","Furniture","Storage","Kitchen","Carving","Toys","Gifts","Tools","Decor"];
+  return (
+    <div>
+      <h2>Catalogue</h2>
+      <p>Browse by category. Each design has a parts list, build steps, tools, finish and safety.</p>
+      {cats.map((c) => {
+        const list = designs.filter((d) => d.category === c);
+        return (
+          <section key={c} style={{ marginBottom: 24 }}>
+            <h3>{c} ({list.length})</h3>
+            <div className="grid">
+              {list.map((d) => <DesignCard key={d.id} design={d} />)}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

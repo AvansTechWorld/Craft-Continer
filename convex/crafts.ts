@@ -12,7 +12,9 @@ export const createCraft = mutation({
     width: v.number(),
     height: v.number(),
     use: v.string(),
+    uses: v.optional(v.array(v.string())),
     materials: v.array(v.string()),
+    shoppingList: v.optional(v.array(v.string())),
     cutList: v.array(v.object({
       name: v.string(),
       qty: v.number(),
@@ -25,6 +27,9 @@ export const createCraft = mutation({
     tools: v.array(v.string()),
     finishSteps: v.array(v.string()),
     safety: v.array(v.string()),
+    durability: v.optional(v.string()),
+    care: v.optional(v.array(v.string())),
+    efficiency: v.optional(v.string()),
     photoStorageId: v.optional(v.id("_storage")),
   },
   handler: async (ctx: any, args: any) => {
