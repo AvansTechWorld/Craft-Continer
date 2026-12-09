@@ -4,7 +4,6 @@ import { api } from "../../convex/_generated/api";
 
 export default function UploadCraft() {
   const createCraft = useMutation(api.crafts.createCraft);
-  const generateUploadUrl = useMutation(api.crafts.generateUploadUrl);
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
@@ -21,7 +20,6 @@ export default function UploadCraft() {
   const [tools, setTools] = useState("");
   const [finishSteps, setFinishSteps] = useState("");
   const [safety, setSafety] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<string>("");
   const [error, setError] = useState<string>("");
 
@@ -35,14 +33,7 @@ export default function UploadCraft() {
       setError("Please fill in all required fields.");
       return;
     }
-    let photoStorageId: any = undefined;
     try {
-      if (photo) {
-        const uploadUrl = await generateUploadUrl();
-        const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": photo.type }, body: photo });
-        const json = await res.json();
-        photoStorageId = json.storageId;
-      }
       const cutList = cutListText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
         const parts = l.split(",").map((x) => x.trim());
         return { name: parts[0] || "Part", qty: Number(parts[1]) || 1, length: Number(parts[2]) || 0, width: Number(parts[3]) || 0, thickness: Number(parts[4]) || 0 };
@@ -61,7 +52,6 @@ export default function UploadCraft() {
         tools: tools.split(",").map((x) => x.trim()).filter(Boolean),
         finishSteps: finishSteps.split("\n").map((x) => x.trim()).filter(Boolean),
         safety: safety.split("\n").map((x) => x.trim()).filter(Boolean),
-        photoStorageId,
       });
       setStatus("Craft saved. It can now be seen in the list.");
     } catch (err: any) {
@@ -92,7 +82,6 @@ export default function UploadCraft() {
         <label>Tools (comma list)<input value={tools} onChange={(e) => setTools(e.target.value)} /></label>
         <label>Finish steps (one per line)<textarea value={finishSteps} onChange={(e) => setFinishSteps(e.target.value)} /></label>
         <label>Safety (one per line)<textarea value={safety} onChange={(e) => setSafety(e.target.value)} /></label>
-        <label>Photo<input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] || null)} /></label>
         <button type="submit">Save craft</button>
       </form>
       {error && <p className="error">{error}</p>}
