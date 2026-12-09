@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { designs } from "./data/projects";
 import { DesignCard } from "./components/DesignCard";
-import { Drawing } from "./components/Drawing";
-import { ProfileSketch } from "./components/ProfileSketch";
 import UploadCraft from "./pages/UploadCraft";
 
 function useHash() {
@@ -49,7 +47,7 @@ export default function App() {
 function Nav() {
   return (
     <nav className="nav">
-      <a className="brand" href="#/">AvansTechWorld Craft Container</a>
+      <a className="brand" href="#/">Crafts Container</a>
       <div className="nav-links">
         <a href="#/">Home</a>
         <a href="#/designs">Designs</a>
@@ -136,10 +134,6 @@ function Detail({ id }: { id: string }) {
       <a href="#/designs">Back to designs</a>
       <h2>{d.name}</h2>
       <p className="tagline">{d.tagline}</p>
-      <div className="detail-media">
-        {d.photo ? <img src={d.photo} alt={d.name} /> : d.sketch ? <ProfileSketch kind={d.sketch} /> : d.drawing ? <Drawing spec={d.drawing} /> : null}
-      </div>
-      {d.photo && <p className="photo-note">The photo shows the shape and the finish. Your wood will look different.</p>}
       <div className="meta">
         <span className="badge">{d.skill}</span>
         <span>{d.hours} hours</span>
